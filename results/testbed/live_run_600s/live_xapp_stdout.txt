@@ -1,0 +1,29 @@
+t=   0 handover sat=66807 du=DU:1 kpm_du=DU:2 ue_sinr=15.6 sim_snr=14.78 complete
+t=   1 handover sat=57977 du=DU:2 kpm_du=DU:1 ue_sinr=15.6 sim_snr=12.22 complete
+t=  30 stay     sat=57977 du=DU:2 kpm_du=DU:2 ue_sinr=14.6 sim_snr=15.19 
+t=  60 stay     sat=57977 du=DU:2 kpm_du=DU:2 ue_sinr=15.0 sim_snr=15.41 
+t=  90 stay     sat=57977 du=DU:2 kpm_du=DU:2 ue_sinr=14.3 sim_snr=16.26 
+t= 115 handover sat=57068 du=DU:1 kpm_du=DU:2 ue_sinr=13.4 sim_snr=16.45 complete
+t= 120 stay     sat=57068 du=DU:1 kpm_du=DU:1 ue_sinr=15.4 sim_snr=14.99 
+t= 150 stay     sat=57068 du=DU:1 kpm_du=DU:1 ue_sinr=14.4 sim_snr=12.62 
+t= 180 stay     sat=57068 du=DU:1 kpm_du=DU:1 ue_sinr=15.1 sim_snr=14.9 
+t= 210 stay     sat=57068 du=DU:1 kpm_du=DU:1 ue_sinr=11.6 sim_snr=11.91 
+t= 224 handover sat=57713 du=DU:2 kpm_du=DU:1 ue_sinr=11.1 sim_snr=14.83 complete
+t= 240 stay     sat=57713 du=DU:2 kpm_du=DU:2 ue_sinr=14.8 sim_snr=12.71 
+t= 245 handover sat=55615 du=DU:1 kpm_du=DU:2 ue_sinr=11.9 sim_snr=11.59 complete
+t= 270 stay     sat=55615 du=DU:1 kpm_du=DU:1 ue_sinr=14.1 sim_snr=13.17 
+t= 300 stay     sat=55615 du=DU:1 kpm_du=DU:1 ue_sinr=13.6 sim_snr=14.98 
+t= 330 stay     sat=55615 du=DU:1 kpm_du=DU:1 ue_sinr=14.4 sim_snr=13.56 
+t= 360 stay     sat=55615 du=DU:1 kpm_du=DU:1 ue_sinr=12.9 sim_snr=13.72 
+t= 378 handover sat=64186 du=DU:2 kpm_du=DU:1 ue_sinr=14.6 sim_snr=17.25 complete
+t= 390 stay     sat=64186 du=DU:2 kpm_du=DU:2 ue_sinr=15.8 sim_snr=15.26 
+t= 416 handover sat=61681 du=DU:1 kpm_du=DU:2 ue_sinr=16.2 sim_snr=13.15 complete
+t= 420 stay     sat=61681 du=DU:1 kpm_du=DU:1 ue_sinr=13.9 sim_snr=15.08 
+t= 450 stay     sat=61681 du=DU:1 kpm_du=DU:1 ue_sinr=13.8 sim_snr=15.55 
+t= 480 stay     sat=61681 du=DU:1 kpm_du=DU:1 ue_sinr=14.0 sim_snr=15.96 
+t= 504 handover sat=52115 du=DU:2 kpm_du=DU:1 ue_sinr=16.5 sim_snr=15.16 complete
+t= 510 stay     sat=52115 du=DU:2 kpm_du=DU:2 ue_sinr=17.3 sim_snr=15.36 
+t= 540 stay     sat=52115 du=DU:2 kpm_du=DU:2 ue_sinr=17.9 sim_snr=14.4 
+t= 546 handover sat=53053 du=DU:1 kpm_du=DU:2 ue_sinr=16.4 sim_snr=12.15 complete
+t= 570 stay     sat=53053 du=DU:1 kpm_du=DU:1 ue_sinr=14.7 sim_snr=15.73 
+{"decisions": 600, "policy_handovers": 9, "ran_handover_outcomes": {"complete": 9}, "ho_via": "rc", "channel_replay": true, "serving_du_sequence": [[0, "DU:2"], [0, "DU:1"], [1, "DU:2"], [115, "DU:1"], [224, "DU:2"], [245, "DU:1"], [378, "DU:2"], [416, "DU:1"], [504, "DU:2"], [546, "DU:1"]]}

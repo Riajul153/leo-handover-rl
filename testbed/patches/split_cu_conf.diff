@@ -1,0 +1,17 @@
+--- OpenAirInterface_Testbed/Next_Generation_Node_B/configs/split_cu.conf.orig_leo	2026-11-21 23:25:29.920640436 +0600
++++ OpenAirInterface_Testbed/Next_Generation_Node_B/configs/split_cu.conf	2026-11-21 23:25:29.934640863 +0600
+@@ -72,10 +72,10 @@
+   ngap_log_level = "info";
+ };
+ 
+-#e2_agent = {
+-#  near_ric_ip_addr = "127.0.0.1";
+-#  sm_dir = "/usr/local/lib/flexric/"
+-#};
++e2_agent = {   # LEO: CU joins the RIC so E2SM-RC handover control can reach the CU RRC
++  near_ric_ip_addr = "127.0.0.1";
++  sm_dir = "OpenAirInterface_Testbed/RAN_Intelligent_Controllers/Flexible-RIC/flexric/build/flexric_libraries/lib/flexric/";
++};
+ do_CSIRS = 0;
+     CSI_report_type                                           = "ssb_rsrp"; # ssb_rsrp, ssb_sinr, or cri_rsrp
+ 

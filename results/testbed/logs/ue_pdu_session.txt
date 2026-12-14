@@ -1,0 +1,1 @@
+UE 1: C-RNTI 0x7E5B, PDU session 10.45.0.101

@@ -1,0 +1,51 @@
+{
+ "decisions": 600,
+ "policy_handovers": 9,
+ "ran_handover_outcomes": {
+  "complete": 9
+ },
+ "ho_via": "rc",
+ "channel_replay": true,
+ "serving_du_sequence": [
+  [
+   0,
+   "DU:2"
+  ],
+  [
+   0,
+   "DU:1"
+  ],
+  [
+   1,
+   "DU:2"
+  ],
+  [
+   115,
+   "DU:1"
+  ],
+  [
+   224,
+   "DU:2"
+  ],
+  [
+   245,
+   "DU:1"
+  ],
+  [
+   378,
+   "DU:2"
+  ],
+  [
+   416,
+   "DU:1"
+  ],
+  [
+   504,
+   "DU:2"
+  ],
+  [
+   546,
+   "DU:1"
+  ]
+ ]
+}

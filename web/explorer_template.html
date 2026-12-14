@@ -1,0 +1,253 @@
+<title>Starlink Handover Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,500..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: a ground-station console - sky plot (zenith-centred polar view from Dhaka) beside a live readout, a
+   policy timeline underneath. Committed single dark theme: it is a night-sky instrument. */
+:root {
+  --sky: #0a1220;        /* page + plot background, blue-ink night */
+  --panel: #101b2e;      /* raised panels */
+  --rule: #22314b;       /* grid lines, borders */
+  --fg: #e2e8f3;         /* text */
+  --muted: #8796b0;      /* secondary text */
+  --serve: #ffb547;      /* sodium amber: the serving link */
+  --ho: #ff6f61;         /* handover events */
+  --mask: #4b6a99;       /* elevation mask ring */
+  --display: "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--sky); color: var(--fg); }
+body { font: 15px/1.5 var(--body); padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 20px 32px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: grid; gap: 18px; }
+header h1 { font: 750 clamp(26px, 4vw, 40px)/1.05 var(--display); font-stretch: 80%; letter-spacing: 0.01em;
+  margin: 0; text-wrap: balance; }
+header p { margin: 6px 0 0; color: var(--muted); max-width: 72ch; }
+.meta { font: 12px/1.4 var(--mono); color: var(--muted); display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 10px; }
+.meta b { color: var(--fg); font-weight: 500; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+.panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 14px; min-width: 0; }
+.sky { position: relative; }
+#sky { width: 100%; max-width: 100%; aspect-ratio: 1; display: block; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px var(--mono); color: var(--muted); margin-top: 8px; }
+.legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: -1px; margin-right: 6px; }
+.label { font: 600 11px var(--body); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 0 0 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { font: 500 13px var(--body); color: var(--fg); background: transparent; border: 1px solid var(--rule);
+  border-radius: 999px; padding: 6px 12px; cursor: pointer; text-align: left; }
+.chip:hover { border-color: var(--muted); }
+.chip[aria-pressed="true"] { border-color: var(--serve); background: color-mix(in srgb, var(--serve) 14%, transparent); }
+.chip:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--serve); outline-offset: 2px; }
+.readout { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.readout div { border-top: 1px solid var(--rule); padding-top: 6px; min-width: 0; }
+.readout span { display: block; font: 11px var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.readout b { font: 500 20px/1.25 var(--mono); font-variant-numeric: tabular-nums; }
+.readout b.serve { color: var(--serve); }
+table { width: 100%; border-collapse: collapse; font: 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+th { text-align: left; font: 600 11px var(--body); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted);
+  padding: 4px 6px; border-bottom: 1px solid var(--rule); }
+td { padding: 3px 6px; border-bottom: 1px solid color-mix(in srgb, var(--rule) 60%, transparent); white-space: nowrap; }
+tr.on td { color: var(--serve); }
+.bar { display: inline-block; height: 6px; background: var(--muted); border-radius: 3px; vertical-align: 1px; }
+.tablebox { overflow-x: auto; margin-top: 14px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+button.play { font: 600 13px var(--body); color: var(--sky); background: var(--serve); border: 0; border-radius: 8px;
+  padding: 8px 16px; cursor: pointer; min-width: 84px; }
+select { font: 13px var(--body); background: var(--panel); color: var(--fg); border: 1px solid var(--rule); border-radius: 8px; padding: 6px 8px; }
+input[type=range] { flex: 1 1 240px; accent-color: var(--serve); min-width: 0; }
+.clock { font: 500 14px var(--mono); font-variant-numeric: tabular-nums; color: var(--fg); }
+#tl { width: 100%; display: block; margin-top: 12px; cursor: pointer; }
+.summary td:first-child { white-space: normal; font-family: var(--body); }
+.note { color: var(--muted); font-size: 13px; max-width: 80ch; margin: 0; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Starlink handover explorer</h1>
+    <p>Ten minutes of the sky over Dhaka from the project's test hours. Each dot is a real Starlink satellite above the
+      25° elevation mask, placed from its TLE. Pick a policy to see which satellite it serves each second and when it hands
+      over. Dot colour shows the satellite's load; amber is the serving link.</p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <div class="grid">
+    <section class="panel sky" aria-label="Sky plot">
+      <canvas id="sky" role="img" aria-label="Polar sky plot of visible satellites"></canvas>
+      <div class="legend">
+        <span><i style="background:#58c4dd"></i>low load</span>
+        <span><i style="background:#c77dff"></i>high load</span>
+        <span><i style="background:var(--serve)"></i>serving satellite</span>
+        <span><i style="background:var(--ho)"></i>handover</span>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Policy and live readout">
+      <p class="label">Policy</p>
+      <div class="chips" id="chips" role="group" aria-label="Choose a policy"></div>
+      <div class="readout" id="readout"></div>
+      <div class="tablebox">
+        <table aria-label="Visible satellites">
+          <thead><tr><th>Satellite</th><th>Elev °</th><th>SNR dB</th><th>Load</th><th>Rate Mbit/s</th></tr></thead>
+          <tbody id="cands"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel" aria-label="Timeline">
+    <div class="controls">
+      <button class="play" id="play" type="button">Play</button>
+      <label for="speed" class="note">Speed</label>
+      <select id="speed"><option value="1">1×</option><option value="5" selected>5×</option><option value="20">20×</option></select>
+      <input type="range" id="scrub" min="0" max="599" value="0" aria-label="Time in window">
+      <span class="clock" id="clock"></span>
+    </div>
+    <canvas id="tl" height="10" aria-label="Serving satellite over time for every policy"></canvas>
+    <p class="note" style="margin-top:8px">Each row is one policy; each coloured block is one satellite, and ▼ marks a
+      handover. Click the timeline to jump.</p>
+  </section>
+
+  <section class="panel" aria-label="Window summary">
+    <p class="label">This window, all policies</p>
+    <div class="tablebox" style="margin-top:0">
+      <table class="summary"><thead><tr><th>Policy</th><th>Handovers</th><th>Mean Mbit/s</th><th>Reward</th></tr></thead>
+        <tbody id="summary"></tbody></table>
+    </div>
+    <p class="note" style="margin-top:10px" id="params"></p>
+  </section>
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/</script>
+<script>
+(() => {
+  const D = JSON.parse(document.getElementById("data").textContent);
+  const T = D.T, P = D.policies, S = D.sats;
+  const byId = new Map(S.map((s, i) => [s.id, i]));
+  let cur = 0, t = 0, playing = false, last = 0, acc = 0;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const C = { sky: css("--sky"), rule: css("--rule"), fg: css("--fg"), muted: css("--muted"), serve: css("--serve"),
+              ho: css("--ho"), mask: css("--mask") };
+  const satColor = id => `hsl(${(id * 137.508) % 360} 55% 58%)`;
+  const loadColor = l => { const a = [88, 196, 221], b = [199, 125, 255], k = Math.max(0, Math.min(1, (l - 0.1) / 0.8));
+    return `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",")})`; };
+  const fmt = (x, d = 1) => x == null ? "–" : x.toFixed(d);
+  const at = s => new Date(Date.parse(D.t0_utc) + (D.start_s + s) * 1000);
+  const utc = s => at(s).toISOString().slice(11, 19) + " UTC";
+
+  document.getElementById("meta").innerHTML =
+    `<span>Site <b>${D.site}</b></span><span>Window <b>${utc(0)} – ${utc(T)}</b> (${at(0).toISOString().slice(0, 10)})</span>` +
+    `<span>TLE file <b>${D.tle}</b></span><span>Satellites seen <b>${S.length}</b></span>` +
+    `<span>Satellite load <b>${D.cond === "geom" ? "off" : "on"}</b></span>`;
+  document.getElementById("params").textContent =
+    `Reward per second = delivered rate / 150 Mbit/s − ${D.params.w_ho} per handover (each handover also loses ` +
+    `${D.params.interruption_ms} ms of data). Link: EIRP ${D.params.eirp} dBW/MHz, handheld G/T ${D.params.gt} dB/K ` +
+    `(3GPP TR 38.821). The optimum knows the true future load and SNR; the rules and RL see noisy current measurements.`;
+
+  const chips = document.getElementById("chips");
+  P.forEach((p, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "chip"; b.id = "pol" + i;
+    b.textContent = p.name; b.setAttribute("aria-pressed", i === cur); b.onclick = () => { cur = i;
+      chips.querySelectorAll(".chip").forEach((c, j) => c.setAttribute("aria-pressed", j === cur)); draw(); };
+    chips.appendChild(b); });
+  document.getElementById("summary").innerHTML = P.map(p =>
+    `<tr><td>${p.name}</td><td>${p.summary.handovers}</td><td>${fmt(p.summary.mean_mbps)}</td><td>${fmt(p.summary.reward)}</td></tr>`).join("");
+
+  // ---------- sky plot
+  const sky = document.getElementById("sky"), sx = sky.getContext("2d");
+  function sizeCanvas(cv, h) { const r = devicePixelRatio || 1, w = cv.clientWidth; cv.width = w * r;
+    cv.height = (h ?? w) * r; if (h) cv.style.height = h + "px"; cv.getContext("2d").setTransform(r, 0, 0, r, 0, 0); return w; }
+  function pol(el, az, R, c) { const rr = (90 - el) / 90 * R, a = (az - 90) * Math.PI / 180;   // north up, east right
+    return [c + rr * Math.cos(a), c + rr * Math.sin(a)]; }
+  function drawSky() {
+    const W = sizeCanvas(sky), c = W / 2, R = W / 2 - 22;
+    sx.fillStyle = C.sky; sx.fillRect(0, 0, W, W);
+    sx.lineWidth = 1; sx.font = "11px IBM Plex Mono, monospace"; sx.fillStyle = C.muted;
+    [0, 45, 65].forEach(e => { sx.strokeStyle = C.rule; sx.beginPath(); sx.arc(c, c, (90 - e) / 90 * R, 0, 7); sx.stroke();
+      if (e) sx.fillText(e + "°", c + 4, c - (90 - e) / 90 * R - 4); });
+    sx.setLineDash([4, 4]); sx.strokeStyle = C.mask; sx.beginPath(); sx.arc(c, c, (90 - D.mask_deg) / 90 * R, 0, 7); sx.stroke();
+    sx.setLineDash([]); sx.fillStyle = C.mask; sx.fillText(D.mask_deg + "° mask", c + 4, c - (90 - D.mask_deg) / 90 * R - 4);
+    sx.fillStyle = C.muted; sx.font = "600 12px IBM Plex Sans, sans-serif"; sx.textAlign = "center"; sx.textBaseline = "middle";
+    [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([l, a]) => { const [x, y] = pol(0, a, R + 12, c); sx.fillText(l, x, y); });
+    sx.textAlign = "start"; sx.textBaseline = "alphabetic";
+    const p = P[cur], sid = p.serving[t];
+    S.forEach(s => {                       // 40 s trails
+      sx.strokeStyle = s.id === sid ? C.serve : C.rule; sx.globalAlpha = s.id === sid ? 0.8 : 0.7; sx.beginPath(); let on = false;
+      for (let k = Math.max(0, t - 40); k <= t; k++) { if (s.el[k] == null) { on = false; continue; }
+        const [x, y] = pol(s.el[k], s.az[k], R, c); on ? sx.lineTo(x, y) : sx.moveTo(x, y); on = true; }
+      sx.stroke(); sx.globalAlpha = 1; });
+    S.forEach(s => { if (s.el[t] == null) return; const [x, y] = pol(s.el[t], s.az[t], R, c);
+      sx.fillStyle = loadColor(s.load[t] ?? 0.5); sx.beginPath(); sx.arc(x, y, 4.2, 0, 7); sx.fill(); });
+    const k = byId.get(sid);
+    if (k != null && S[k].el[t] != null) { const [x, y] = pol(S[k].el[t], S[k].az[t], R, c);
+      sx.strokeStyle = C.serve; sx.lineWidth = 2; sx.beginPath(); sx.moveTo(c, c); sx.lineTo(x, y); sx.stroke();
+      sx.beginPath(); sx.arc(x, y, 9, 0, 7); sx.stroke(); sx.lineWidth = 1;
+      const recent = p.ho.slice(Math.max(0, t - 2), t + 1).some(Boolean);
+      if (recent) { sx.strokeStyle = C.ho; sx.lineWidth = 2; sx.beginPath(); sx.arc(x, y, 15, 0, 7); sx.stroke(); sx.lineWidth = 1; } }
+    sx.fillStyle = C.fg; sx.beginPath(); sx.arc(c, c, 3, 0, 7); sx.fill();
+    sx.fillStyle = C.muted; sx.font = "11px IBM Plex Mono, monospace"; sx.fillText("user", c + 6, c + 14);
+  }
+
+  // ---------- timeline
+  const tl = document.getElementById("tl"), tx = tl.getContext("2d");
+  const LW = () => Math.min(250, tl.clientWidth * 0.34), rowH = 22;
+  function drawTL() {
+    const W = sizeCanvas(tl, P.length * rowH + 22), lw = LW(), pw = W - lw - 6;
+    tx.fillStyle = C.panel || css("--panel"); tx.fillRect(0, 0, W, tl.height);
+    P.forEach((p, i) => { const y = 4 + i * rowH;
+      tx.fillStyle = i === cur ? C.serve : C.muted; tx.font = (i === cur ? "600 " : "") + "11.5px IBM Plex Sans, sans-serif";
+      let nm = p.name; while (nm.length > 4 && tx.measureText(nm).width > lw - 10) nm = nm.slice(0, -2);
+      if (nm !== p.name) nm = nm.trimEnd() + "…"; tx.fillText(nm, 0, y + 14);
+      let a = 0; for (let k = 1; k <= T; k++) if (k === T || p.serving[k] !== p.serving[a]) {
+        tx.fillStyle = p.serving[a] < 0 ? C.rule : satColor(p.serving[a]); tx.globalAlpha = i === cur ? 1 : 0.65;
+        tx.fillRect(lw + a / T * pw, y + 2, Math.max(1, (k - a) / T * pw - 0.6), rowH - 8); a = k; }
+      tx.globalAlpha = 1; tx.fillStyle = C.fg;
+      p.ho.forEach((h, k) => { if (!h) return; const x = lw + k / T * pw; tx.beginPath(); tx.moveTo(x - 3, y - 1);
+        tx.lineTo(x + 3, y - 1); tx.lineTo(x, y + 4); tx.fill(); }); });
+    const x = lw + t / T * pw; tx.strokeStyle = C.serve; tx.lineWidth = 2; tx.beginPath(); tx.moveTo(x, 0);
+    tx.lineTo(x, P.length * rowH + 4); tx.stroke(); tx.lineWidth = 1;
+    tx.fillStyle = C.muted; tx.font = "10.5px IBM Plex Mono, monospace";
+    for (let s = 0; s <= T; s += 120) tx.fillText(`${s / 60} min`, lw + s / T * pw - (s === T ? 30 : 0), P.length * rowH + 18);
+  }
+  tl.addEventListener("click", e => { const r = tl.getBoundingClientRect(), lw = LW(), pw = r.width - lw - 6;
+    const k = Math.round((e.clientX - r.left - lw) / pw * T); if (k >= 0 && k < T) { t = k; draw(); } });
+
+  // ---------- readout + candidates
+  function drawReadout() {
+    const p = P[cur], sid = p.serving[t], k = byId.get(sid), s = k != null ? S[k] : null;
+    const hoSoFar = p.ho.slice(0, t + 1).reduce((a, b) => a + b, 0);
+    const m10 = p.mbps.slice(Math.max(0, t - 9), t + 1), mean10 = m10.reduce((a, b) => a + b, 0) / m10.length;
+    document.getElementById("readout").innerHTML =
+      `<div><span>Serving</span><b class="serve">${sid < 0 ? "none" : sid}</b></div>` +
+      `<div><span>Elevation</span><b>${fmt(s?.el[t])}°</b></div>` +
+      `<div><span>SNR</span><b>${fmt(s?.snr[t])} dB</b></div>` +
+      `<div><span>Load</span><b>${s?.load[t] == null ? "–" : Math.round(s.load[t] * 100) + " %"}</b></div>` +
+      `<div><span>Delivered, 10 s</span><b>${fmt(mean10)}</b></div>` +
+      `<div><span>Handovers so far</span><b>${hoSoFar}</b></div>`;
+    const vis = S.filter(s => s.el[t] != null).sort((a, b) => b.el[t] - a.el[t]).slice(0, 9);
+    if (s && s.el[t] != null && !vis.includes(s)) vis.push(s);
+    document.getElementById("cands").innerHTML = vis.map(v =>
+      `<tr class="${v.id === sid ? "on" : ""}"><td>${v.id === sid ? "▶ " : ""}${v.id}</td><td>${fmt(v.el[t])}</td>` +
+      `<td>${fmt(v.snr[t])}</td><td><span class="bar" style="width:${Math.round((v.load[t] ?? 0) * 48)}px;background:${loadColor(v.load[t] ?? 0.5)}"></span> ` +
+      `${v.load[t] == null ? "" : Math.round(v.load[t] * 100) + "%"}</td><td>${fmt(v.mbps[t])}</td></tr>`).join("");
+    document.getElementById("clock").textContent = `${utc(t)} · t = ${t} s`;
+    document.getElementById("scrub").value = t;
+  }
+  function draw() { drawSky(); drawTL(); drawReadout(); }
+
+  // ---------- playback
+  const btn = document.getElementById("play"), speed = document.getElementById("speed");
+  function frame(now) { if (!playing) return; acc += (now - last) / 1000 * +speed.value; last = now;
+    if (acc >= 1) { t = Math.min(T - 1, t + Math.floor(acc)); acc %= 1; draw(); if (t >= T - 1) toggle(false); }
+    requestAnimationFrame(frame); }
+  function toggle(on) { playing = on ?? !playing; btn.textContent = playing ? "Pause" : "Play";
+    if (playing) { if (t >= T - 1) t = 0; last = performance.now(); requestAnimationFrame(frame); } }
+  btn.onclick = () => toggle();
+  document.getElementById("scrub").oninput = e => { t = +e.target.value; draw(); };
+  addEventListener("resize", draw);
+  t = 0; draw();
+  if (!reduce) setTimeout(() => toggle(true), 600);
+})();
+</script>

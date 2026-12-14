@@ -1,0 +1,1 @@
+serving cell agrees on 600/600 seconds; handovers xApp 9 vs simulator 9

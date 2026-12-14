@@ -1,0 +1,11 @@
+--- OpenAirInterface_Testbed/User_Equipment/run.sh.orig_leo	2026-11-21 23:25:15.553203839 +0600
++++ OpenAirInterface_Testbed/User_Equipment/run.sh	2026-11-21 23:30:03.382511487 +0600
+@@ -165,7 +165,7 @@
+         fi
+     fi
+ 
+-    ADDITIONAL_FLAGS="-E"
++    ADDITIONAL_FLAGS="-E --telnetsrv --telnetsrv.listenaddr 0.0.0.0 --telnetsrv.listenport 9095 --telnetsrv.shrmod ciUE"  # LEO: telnet for live channel control
+     if [ "$USE_IMSCOPE" = "true" ]; then
+         if [ ! -f "$SCRIPT_DIR/openairinterface5g/cmake_targets/ran_build/build/libimscope.so" ]; then
+             echo "ERROR: ImScope library not found. Rerun full_install.sh after setting USE_IMSCOPE=true."

@@ -1,0 +1,48 @@
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI d6da towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI d6da...
+[0m[32m[NR_RRC] handover for UE 1/RNTI fc62 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI fc62 towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI fc62...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 8cb3 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 8cb3 towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 8cb3...
+[0m[32m[NR_RRC] handover for UE 1/RNTI a1de complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI a1de towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI a1de...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 6b33 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 6b33 towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 6b33...
+[0m[32m[NR_RRC] handover for UE 1/RNTI edbd complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI edbd towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI edbd...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 4e08 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 4e08 towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 4e08...
+[0m[32m[NR_RRC] handover for UE 1/RNTI ebac complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI ebac towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI ebac...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 46c2 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 46c2 towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 46c2...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 9425 complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 9425 towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 9425...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 5fcc complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 1
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 5fcc towards cell 11111112/assoc_id 90/PCI 1
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 5fcc...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 90cf complete!
+[E2 AGENT][RC] Handover Control (style 3, action 1): RRC UE 1, requested target 0
+[32m[NR_RRC] Handover triggered for UE 1/RNTI 90cf towards cell 11111111/assoc_id 86/PCI 0
+[0m[32m[NR_RRC] HO acknowledged: Send reconfiguration for UE 1/RNTI 90cf...
+[0m[32m[NR_RRC] handover for UE 1/RNTI 7e1d complete!
